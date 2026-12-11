@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage assignments, quizzes, presentations, and exams with search, category filtering, and deadline sorting.">
+    <meta name="keywords" content="SiswaOS, Student Portal, IMS566, UiTM, Assignment Tracker, Exam Tracker">
+    <meta name="author" content="Muhammad Iman Irfan Bin Faizu Rahman">
+    <title>Deadlines — SiswaOS</title>
+
+    <script>
+        (function () {
+            const isDark = (localStorage.getItem('siswaos_v2_theme') || 'light') === 'dark';
+            const root = document.documentElement;
+            root.classList.toggle('dark', isDark);
+            root.classList.toggle('light', !isDark);
+            root.style.backgroundColor = isDark ? '#10130F' : '#F5F1E8';
+            root.style.colorScheme = isDark ? 'dark' : 'light';
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="theme.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+    <script src="i18n.js"></script>
+    <style>
+        html.dark, html.dark body { background-color: #10130F; color: #f3f4f6; }
+        html.light, html.light body { background-color: #F5F1E8; color: #111827; }
+        html.theme-animating, html.theme-animating body, html.theme-animating .neo-card {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        .neo-card { border-width: 2px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px transparent !important; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2226%22%20fill%3D%22%2324493A%22/%3E%3Cpath%20d%3D%22M66%2020H46a15%2015%200%200%200%200%2030h20Z%22%20fill%3D%22%23F5F1E8%22/%3E%3Cpath%20d%3D%22M34%2050h20a15%2015%200%200%201%200%2030H34Z%22%20fill%3D%22%23C8AD7F%22/%3E%3C/svg%3E">
+</head>
+<body class="bg-bento-lightBg text-gray-900 dark:bg-bento-darkBg dark:text-gray-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <!-- DIGITAL MATRIC CARD MODAL -->
+    <div id="student-card-modal" onclick="if(event.target === this) closeStudentCard()" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md max-h-[92vh] !overflow-y-auto neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-indigo-400 rounded-3xl overflow-hidden shadow-neo dark:shadow-neo-dark transform transition-all">
+            <div class="bg-indigo-600 text-white p-5 border-b-2 border-gray-900 dark:border-indigo-400 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-10 h-10" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg>
+                    <div><div class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-200">Digital Matric Card</div><h3 class="font-extrabold text-lg leading-tight">SiswaOS University ID</h3></div>
+                </div>
+                <button type="button" onclick="closeStudentCard()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-300 border-2 border-gray-900 flex items-center justify-center text-gray-900 font-extrabold text-2xl shadow-neo-sm flex-shrink-0" id="id-card-avatar">S</div>
+                    <div class="min-w-0 flex-1">
+                        <span id="id-card-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50 mb-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active Student</span>
+                        <h4 id="id-card-name" class="text-xl font-extrabold text-gray-900 dark:text-white truncate">University Student</h4>
+                        <p id="id-card-email" class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">student@uitm.edu.my</p>
+                    </div>
+                </div>
+
+                <!-- DIGITAL MATRIC NO + EDIT FEATURE -->
+                <div class="p-3 rounded-2xl bg-gray-100 dark:bg-gray-900/80 border-2 border-gray-900 dark:border-gray-700 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase text-gray-500">Digital Matric No.</span>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span id="id-card-matric" class="font-mono font-extrabold text-sm text-indigo-600 dark:text-indigo-400">2026123456</span>
+                                <button type="button" id="edit-matric-btn" onclick="toggleMatricEditForm()" title="Edit Matric Number" class="p-1 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                    <i class="ph-bold ph-pencil-simple text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-[10px] font-bold uppercase text-gray-500">Storage Status</span>
+                            <span id="id-card-sync" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Synced</span>
+                        </div>
+                    </div>
+
+                    <div id="id-card-edit-form" class="hidden pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2">
+                        <input type="text" id="id-card-matric-input" maxlength="15" placeholder="e.g. 2026123456" class="flex-1 px-3 py-1.5 rounded-xl border-2 border-gray-900 dark:border-gray-600 bg-white dark:bg-gray-800 font-mono text-xs font-bold focus:outline-none focus:border-indigo-500">
+                        <button type="button" onclick="saveEditedMatric()" class="neo-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs border-2 border-gray-900">
+                            Save
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border-2 border-gray-900 dark:border-indigo-800/70"><span class="block text-[10px] font-extrabold uppercase text-indigo-700 dark:text-indigo-300">GPA</span><span id="id-card-gpa" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0.00</span></div>
+                    <div class="p-3 rounded-2xl bg-lime-50 dark:bg-lime-950/30 border-2 border-gray-900 dark:border-lime-800/70"><span class="block text-[10px] font-extrabold uppercase text-lime-800 dark:text-lime-300">Tasks Done</span><span id="id-card-tasks" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0/0</span></div>
+                    <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-gray-900 dark:border-amber-800/70"><span class="block text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-300">Credits</span><span id="id-card-credits" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0</span></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="runAndDownloadSecurityCheck()" class="neo-btn py-2.5 px-3 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-gray-900 font-extrabold text-xs border-2 border-gray-900 shadow-neo-sm flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-shield-check text-base"></i> Security Check PDF
+                    </button>
+                    <button type="button" onclick="downloadAdminReport()" class="neo-btn py-2.5 px-3 rounded-2xl bg-amber-300 hover:bg-amber-400 text-gray-900 font-extrabold text-xs border-2 border-gray-900 shadow-neo-sm flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-file-pdf text-base"></i> Admin Report PDF
+                    </button>
+                </div>
+                <button type="button" onclick="closeStudentCard()" class="neo-btn w-full py-3 rounded-2xl bg-gray-900 dark:bg-indigo-600 hover:opacity-95 text-white font-extrabold text-xs uppercase tracking-wider border-2 border-gray-900 dark:border-indigo-400 shadow-neo-sm">Close Matric Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION SIDEBAR -->
+    <header id="island" class="island">
+        <div class="isl-bar">
+            <button type="button" onclick="openStudentCard()" title="Digital Matric Card" aria-label="Open Digital Matric Card" class="isl-logo"><svg class="" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg></button>
+            <button type="button" id="isl-toggle" class="isl-title" aria-expanded="false" aria-controls="isl-panel"><span data-ms="Tugasan">Deadlines</span><svg viewBox="0 0 12 8" width="10" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <a id="isl-status" class="isl-status" href="dashboard.html"><span class="isl-dot"></span><span id="isl-status-text">All clear</span></a>
+        </div>
+        <div id="isl-panel" class="isl-panel"><div class="isl-inner">
+            <nav aria-label="Main Navigation" class="isl-nav"><a href="dashboard.html" class="isl-link"><i class="ph ph-sun-horizon"></i><span data-ms="Hari Ini">Today</span></a><a href="jadual.html" class="isl-link"><i class="ph ph-calendar-blank"></i><span data-ms="Jadual">Classes</span></a><a href="tugasan.html" class="isl-link" aria-current="page"><i class="ph ph-flag"></i><span data-ms="Tugasan">Deadlines</span></a><a href="cgpa.html" class="isl-link"><i class="ph ph-chart-line-up"></i><span data-ms="Gred">Grades</span></a><a href="bajet.html" class="isl-link"><i class="ph ph-wallet"></i><span data-ms="Tabung">Wallet</span></a><a href="fokus.html" class="isl-link"><i class="ph ph-timer"></i><span data-ms="Fokus">Focus</span></a></nav>
+            <div class="isl-foot">
+                <button type="button" onclick="openStudentCard()" class="isl-user"><span id="user-id-display">Active Session</span><small><span id="cloud-dot" class="isl-dot"></span> <span id="cloud-status-text">Local Storage Active</span></small></button>
+                <button type="button" onclick="openStudentCard()" class="isl-act" data-ms="Kad Matrik">Matric Card</button>
+                <button type="button" onclick="toggleLanguage()" class="isl-act" aria-label="Tukar bahasa / Switch language" data-ms="English">Bahasa Melayu</button>
+                <button type="button" onclick="toggleDarkMode()" class="isl-act"><span class="dark:hidden" data-ms="Gelap">Dark</span><span class="hidden dark:inline" data-ms="Cerah">Light</span></button>
+                <button type="button" onclick="handleSignOut()" class="isl-act isl-out" data-ms="Log Keluar">Sign Out</button>
+            </div>
+        </div></div>
+    </header>
+    <script src="island.js"></script>
+    <script src="calendar.js"></script>
+    <script src="demo.js"></script>
+    <script src="grades.js"></script>
+    <script src="onboarding.js"></script>
+
+    <!-- MAIN TASK & EXAM CONTENT -->
+    <main class="page p-4 sm:p-6 lg:p-10 min-w-0 w-full">
+        <div class="max-w-6xl mx-auto">
+        <section class="space-y-6">
+            <div>
+                <h2 class="text-2xl font-extrabold tracking-tight">Deadlines</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Stay on top of assignment submissions, quizzes, presentations, and exams.</p>
+            </div>
+
+            <form id="task-form" class="neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-gray-800 rounded-2xl p-5 shadow-neo dark:shadow-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <input type="text" id="task-title" placeholder="Assignment / Exam Title" required class="lg:col-span-2 px-3.5 py-2.5 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                <select id="task-type" class="px-3.5 py-2.5 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                    <option value="Assignment">Assignment</option>
+                    <option value="Exam / Quiz">Exam / Quiz</option>
+                    <option value="Presentation">Presentation</option>
+                    <option value="Project">Project</option>
+                </select>
+                <input type="date" id="task-due" required class="px-3.5 py-2.5 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                <button type="submit" class="neo-btn px-4 py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm border-2 border-gray-900 shadow-neo-sm flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-plus"></i> Add Task
+                </button>
+            </form>
+
+            <!-- SEARCH, FILTER & SORT BAR -->
+            <div class="neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-gray-800 rounded-2xl p-4 shadow-neo-sm dark:shadow-none space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="relative">
+                        <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="search" id="task-search" oninput="renderTasks()" placeholder="Search task title..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs sm:text-sm font-medium focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <select id="task-type-filter" onchange="renderTasks()" aria-label="Filter Task Category" class="px-3.5 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs sm:text-sm font-bold focus:outline-none focus:border-indigo-500">
+                        <option value="all">Category: All Types</option>
+                        <option value="Assignment">Assignment</option>
+                        <option value="Exam / Quiz">Exam / Quiz</option>
+                        <option value="Presentation">Presentation</option>
+                        <option value="Project">Project</option>
+                    </select>
+                    <select id="task-sort" onchange="renderTasks()" aria-label="Sort Tasks" class="px-3.5 py-2 rounded-xl border-2 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-xs sm:text-sm font-bold focus:outline-none focus:border-indigo-500">
+                        <option value="due-asc">Sort: Earliest Due Date</option>
+                        <option value="due-desc">Sort: Latest Due Date</option>
+                        <option value="title-asc">Sort: Title (A → Z)</option>
+                        <option value="title-desc">Sort: Title (Z → A)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="filterTasks('all')" id="filter-all" class="px-4 py-1.5 rounded-full text-xs font-bold bg-gray-900 text-white dark:bg-indigo-600">All</button>
+                        <button type="button" onclick="filterTasks('pending')" id="filter-pending" class="px-4 py-1.5 rounded-full text-xs font-bold bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300">Pending</button>
+                        <button type="button" onclick="filterTasks('completed')" id="filter-completed" class="px-4 py-1.5 rounded-full text-xs font-bold bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300">Completed</button>
+                    </div>
+                    <span id="tasks-result-count" class="text-[11px] font-mono font-bold text-gray-500">0 tasks shown</span>
+                </div>
+            </div>
+
+            <div id="tasks-list" class="space-y-3"></div>
+        </section>
+
+        <footer class="no-print site-foot">
+            <p><span class="display">SiswaOS</span> · IMS566: Advanced Web Design Development &amp; Content Management • UiTM Kampus Puncak Perdana</p>
+            <p>Developed by Muhammad Iman Irfan Bin Faizu Rahman</p>
+        </footer>
+    </div>
+    </main>
+
+    <script>
+        let currentTaskStatusFilter = 'all';
+
+        function toggleMatricEditForm() {
+            const form = document.getElementById('id-card-edit-form');
+            const input = document.getElementById('id-card-matric-input');
+            if (!form) return;
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden') && input) {
+                input.focus();
+                input.select();
+            }
+        }
+
+        function saveEditedMatric() {
+            const input = document.getElementById('id-card-matric-input');
+            if (!input) return;
+            if (updateStudentMatricId(input.value)) {
+                openStudentCard();
+                const form = document.getElementById('id-card-edit-form');
+                if (form) form.classList.add('hidden');
+            }
+        }
+
+        function filterTasks(status) {
+            currentTaskStatusFilter = status;
+            ['all', 'pending', 'completed'].forEach((key) => {
+                const btn = document.getElementById('filter-' + key);
+                if (!btn) return;
+                if (key === status) {
+                    btn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-gray-900 text-white dark:bg-indigo-600';
+                } else {
+                    btn.className = 'px-4 py-1.5 rounded-full text-xs font-bold bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300';
+                }
+            });
+            renderTasks();
+        }
+
+        function toggleTaskCompleted(id) {
+            const tasks = Array.isArray(appState.tasks) ? appState.tasks : [];
+            const target = tasks.find((t) => t.id === id);
+            if (!target) return;
+            target.completed = !target.completed;
+            saveUserState();
+            renderTasks();
+            showToast(target.completed ? 'Task marked as completed.' : 'Task marked as pending.', 'success');
+        }
+
+        function renderTasks() {
+            const listEl = document.getElementById('tasks-list');
+            const countEl = document.getElementById('tasks-result-count');
+            if (!listEl || typeof appState === 'undefined') return;
+
+            const query = (document.getElementById('task-search')?.value || '').trim().toLowerCase();
+            const typeFilter = document.getElementById('task-type-filter')?.value || 'all';
+            const sortBy = document.getElementById('task-sort')?.value || 'due-asc';
+
+            const allTasks = Array.isArray(appState.tasks) ? appState.tasks : [];
+            let filtered = allTasks.filter((t) => {
+                if (currentTaskStatusFilter === 'pending' && t.completed) return false;
+                if (currentTaskStatusFilter === 'completed' && !t.completed) return false;
+                if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+                if (query && !(t.title || '').toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            if (sortBy === 'due-asc') filtered = [...filtered].sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+            if (sortBy === 'due-desc') filtered = [...filtered].sort((a, b) => (b.due || '').localeCompare(a.due || ''));
+            if (sortBy === 'title-asc') filtered = [...filtered].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+            if (sortBy === 'title-desc') filtered = [...filtered].sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+
+            if (countEl) {
+                countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'task' : 'tasks'} shown`;
+            }
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-gray-800 rounded-2xl p-8 text-center">
+                        <p class="font-bold text-sm text-gray-700 dark:text-gray-300">No tasks match your current filter</p>
+                        <p class="text-xs text-gray-500 mt-1">Add a new assignment or exam above to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((t) => `
+                <div class="neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-gray-800 rounded-2xl p-4 shadow-neo-sm dark:shadow-none flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <button type="button" onclick="toggleTaskCompleted('${escapeHTML(t.id)}')" class="w-6 h-6 rounded-lg border-2 border-gray-900 dark:border-indigo-400 flex items-center justify-center flex-shrink-0 ${t.completed ? 'bg-emerald-500 text-white' : 'bg-transparent'}">
+                            ${t.completed ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+                        </button>
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-sm truncate ${t.completed ? 'line-through text-gray-400' : ''}">${escapeHTML(t.title)}</div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHTML(t.type)}</span> • Due: <span class="font-mono font-semibold">${escapeHTML(t.due || 'N/A')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteItem('tasks', '${escapeHTML(t.id)}')" class="text-gray-400 hover:text-rose-500 p-1.5 transition-colors" title="Delete Task">
+                        <i class="ph-bold ph-trash text-lg"></i>
+                    </button>
+                </div>
+            `).join('');
+            groupTasksByWeek(listEl, filtered, sortBy);
+        }
+
+        window.renderTasks = renderTasks;
+        window.refreshActivePage = renderTasks;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('task-form');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const title = document.getElementById('task-title').value.trim();
+                    const type = document.getElementById('task-type').value;
+                    const due = document.getElementById('task-due').value;
+                    if (!title || !due) return;
+
+                    appState.tasks.push({
+                        id: 'tsk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        title,
+                        type,
+                        due,
+                        completed: false
+                    });
+                    saveUserState();
+                    form.reset();
+                    renderTasks();
+                    showToast('Task saved.', 'success');
+                });
+            }
+            renderTasks();
+        });
+    </script>
+</body>
+</html>

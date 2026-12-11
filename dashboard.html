@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Academic overview, GPA chart, task status, student budget, admin report & security check in SiswaOS.">
+    <meta name="keywords" content="SiswaOS, Student Portal, IMS566, UiTM, CGPA Calculator, Student Budget, Class Schedule">
+    <meta name="author" content="Muhammad Iman Irfan Bin Faizu Rahman">
+    <title>Today — SiswaOS</title>
+
+    <script>
+        (function () {
+            const isDark = (localStorage.getItem('siswaos_v2_theme') || 'light') === 'dark';
+            const root = document.documentElement;
+            root.classList.toggle('dark', isDark);
+            root.classList.toggle('light', !isDark);
+            root.style.backgroundColor = isDark ? '#10130F' : '#F5F1E8';
+            root.style.colorScheme = isDark ? 'dark' : 'light';
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="theme.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+    <script src="i18n.js"></script>
+    <style>
+        html.dark, html.dark body { background-color: #10130F; color: #f3f4f6; }
+        html.light, html.light body { background-color: #F5F1E8; color: #111827; }
+        html.theme-animating, html.theme-animating body, html.theme-animating .neo-card {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        .neo-card { border-width: 2px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px transparent !important; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2226%22%20fill%3D%22%2324493A%22/%3E%3Cpath%20d%3D%22M66%2020H46a15%2015%200%200%200%200%2030h20Z%22%20fill%3D%22%23F5F1E8%22/%3E%3Cpath%20d%3D%22M34%2050h20a15%2015%200%200%201%200%2030H34Z%22%20fill%3D%22%23C8AD7F%22/%3E%3C/svg%3E">
+</head>
+<body class="bg-bento-lightBg text-gray-900 dark:bg-bento-darkBg dark:text-gray-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <!-- DIGITAL MATRIC CARD MODAL -->
+    <div id="student-card-modal" onclick="if(event.target === this) closeStudentCard()" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md max-h-[92vh] !overflow-y-auto neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-indigo-400 rounded-3xl overflow-hidden shadow-neo dark:shadow-neo-dark transform transition-all">
+            <div class="bg-indigo-600 text-white p-5 border-b-2 border-gray-900 dark:border-indigo-400 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-10 h-10" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg>
+                    <div><div class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-200">Digital Matric Card</div><h3 class="font-extrabold text-lg leading-tight">SiswaOS University ID</h3></div>
+                </div>
+                <button type="button" onclick="closeStudentCard()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"><i class="ph-bold ph-x text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-300 border-2 border-gray-900 flex items-center justify-center text-gray-900 font-extrabold text-2xl shadow-neo-sm flex-shrink-0" id="id-card-avatar">S</div>
+                    <div class="min-w-0 flex-1">
+                        <span id="id-card-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50 mb-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active Student</span>
+                        <h4 id="id-card-name" class="text-xl font-extrabold text-gray-900 dark:text-white truncate">University Student</h4>
+                        <p id="id-card-email" class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">student@uitm.edu.my</p>
+                    </div>
+                </div>
+
+                <!-- DIGITAL MATRIC NO + EDIT FEATURE -->
+                <div class="p-3 rounded-2xl bg-gray-100 dark:bg-gray-900/80 border-2 border-gray-900 dark:border-gray-700 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase text-gray-500">Digital Matric No.</span>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span id="id-card-matric" class="font-mono font-extrabold text-sm text-indigo-600 dark:text-indigo-400">2026123456</span>
+                                <button type="button" id="edit-matric-btn" onclick="toggleMatricEditForm()" title="Edit Matric Number" class="p-1 rounded-lg bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                    <i class="ph-bold ph-pencil-simple text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-[10px] font-bold uppercase text-gray-500">Storage Status</span>
+                            <span id="id-card-sync" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">Synced</span>
+                        </div>
+                    </div>
+
+                    <div id="id-card-edit-form" class="hidden pt-2 border-t border-gray-200 dark:border-gray-700 flex items-center gap-2">
+                        <input type="text" id="id-card-matric-input" maxlength="15" placeholder="e.g. 2026123456" class="flex-1 px-3 py-1.5 rounded-xl border-2 border-gray-900 dark:border-gray-600 bg-white dark:bg-gray-800 font-mono text-xs font-bold focus:outline-none focus:border-indigo-500">
+                        <button type="button" onclick="saveEditedMatric()" class="neo-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs border-2 border-gray-900">
+                            Save
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border-2 border-gray-900 dark:border-indigo-800/70"><span class="block text-[10px] font-extrabold uppercase text-indigo-700 dark:text-indigo-300">GPA</span><span id="id-card-gpa" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0.00</span></div>
+                    <div class="p-3 rounded-2xl bg-lime-50 dark:bg-lime-950/30 border-2 border-gray-900 dark:border-lime-800/70"><span class="block text-[10px] font-extrabold uppercase text-lime-800 dark:text-lime-300">Tasks Done</span><span id="id-card-tasks" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0/0</span></div>
+                    <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-gray-900 dark:border-amber-800/70"><span class="block text-[10px] font-extrabold uppercase text-amber-800 dark:text-amber-300">Credits</span><span id="id-card-credits" class="text-xl font-extrabold font-mono text-gray-900 dark:text-white">0</span></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="runAndDownloadSecurityCheck()" class="neo-btn py-2.5 px-3 rounded-2xl bg-emerald-400 hover:bg-emerald-500 text-gray-900 font-extrabold text-xs border-2 border-gray-900 shadow-neo-sm flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-shield-check text-base"></i> Security Check PDF
+                    </button>
+                    <button type="button" onclick="downloadAdminReport()" class="neo-btn py-2.5 px-3 rounded-2xl bg-amber-300 hover:bg-amber-400 text-gray-900 font-extrabold text-xs border-2 border-gray-900 shadow-neo-sm flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-file-pdf text-base"></i> Admin Report PDF
+                    </button>
+                </div>
+                <button type="button" onclick="closeStudentCard()" class="neo-btn w-full py-3 rounded-2xl bg-gray-900 dark:bg-indigo-600 hover:opacity-95 text-white font-extrabold text-xs uppercase tracking-wider border-2 border-gray-900 dark:border-indigo-400 shadow-neo-sm">Close Matric Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION SIDEBAR -->
+    <header id="island" class="island">
+        <div class="isl-bar">
+            <button type="button" onclick="openStudentCard()" title="Digital Matric Card" aria-label="Open Digital Matric Card" class="isl-logo"><svg class="" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg></button>
+            <button type="button" id="isl-toggle" class="isl-title" aria-expanded="false" aria-controls="isl-panel"><span data-ms="Hari Ini">Today</span><svg viewBox="0 0 12 8" width="10" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <a id="isl-status" class="isl-status" href="dashboard.html"><span class="isl-dot"></span><span id="isl-status-text">All clear</span></a>
+        </div>
+        <div id="isl-panel" class="isl-panel"><div class="isl-inner">
+            <nav aria-label="Main Navigation" class="isl-nav"><a href="dashboard.html" class="isl-link" aria-current="page"><i class="ph ph-sun-horizon"></i><span data-ms="Hari Ini">Today</span></a><a href="jadual.html" class="isl-link"><i class="ph ph-calendar-blank"></i><span data-ms="Jadual">Classes</span></a><a href="tugasan.html" class="isl-link"><i class="ph ph-flag"></i><span data-ms="Tugasan">Deadlines</span></a><a href="cgpa.html" class="isl-link"><i class="ph ph-chart-line-up"></i><span data-ms="Gred">Grades</span></a><a href="bajet.html" class="isl-link"><i class="ph ph-wallet"></i><span data-ms="Tabung">Wallet</span></a><a href="fokus.html" class="isl-link"><i class="ph ph-timer"></i><span data-ms="Fokus">Focus</span></a></nav>
+            <div class="isl-foot">
+                <button type="button" onclick="openStudentCard()" class="isl-user"><span id="user-id-display">Active Session</span><small><span id="cloud-dot" class="isl-dot"></span> <span id="cloud-status-text">Local Storage Active</span></small></button>
+                <button type="button" onclick="openStudentCard()" class="isl-act" data-ms="Kad Matrik">Matric Card</button>
+                <button type="button" onclick="toggleLanguage()" class="isl-act" aria-label="Tukar bahasa / Switch language" data-ms="English">Bahasa Melayu</button>
+                <button type="button" onclick="toggleDarkMode()" class="isl-act"><span class="dark:hidden" data-ms="Gelap">Dark</span><span class="hidden dark:inline" data-ms="Cerah">Light</span></button>
+                <button type="button" onclick="handleSignOut()" class="isl-act isl-out" data-ms="Log Keluar">Sign Out</button>
+            </div>
+        </div></div>
+    </header>
+    <script src="island.js"></script>
+    <script src="calendar.js"></script>
+    <script src="demo.js"></script>
+    <script src="grades.js"></script>
+    <script src="onboarding.js"></script>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="page min-w-0 p-4 sm:p-6 lg:p-10 w-full">
+        <div class="max-w-6xl mx-auto">
+        <section class="space-y-6">
+            <header class="sem-head">
+                <div class="min-w-0">
+                    <div class="text-[11px] uppercase text-gray-500 dark:text-gray-400 mb-2"><span id="welcome-heading">Hi, Student!</span> · <span id="current-date-badge">Loading date...</span></div>
+                    <h2 id="sem-headline" aria-live="polite"></h2>
+                    <p id="sem-meta" class="text-sm text-gray-500 dark:text-gray-400 mt-2"></p>
+                </div>
+                <a href="fokus.html" class="btn btn-primary"><i class="ph ph-play"></i> <span data-ms="Mula Sesi Belajar (Pomodoro)">Start Study Session (Pomodoro)</span></a>
+            </header>
+
+            <div class="panel">
+                <div class="panel-head flex-wrap">
+                    <h3><span data-ms="Laluan Semester">Semester Path</span></h3>
+                    <label class="text-xs flex items-center gap-2"><span data-ms="Minggu 1 bermula">Week 1 starts</span> <input type="date" id="sem-start" class="px-2 py-1 rounded-lg border bg-transparent"></label>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400"><span data-ms="Tinggi bar tunjuk jumlah tugasan dan peperiksaan minggu itu. Tekan mana-mana minggu.">Bar height shows how many tasks and exams fall in that week. Tap a week.</span></p>
+                <div class="flex flex-wrap items-center gap-3"><button type="button" id="sem-edit" class="btn" data-ms="Tetapkan tarikh dan cuti">Set dates and breaks</button><p id="sem-source" class="text-[11px] text-gray-500 dark:text-gray-400 flex-1 min-w-[200px]"></p></div>
+                <div class="sem-scroll"><div id="sem-track" class="sem-track"></div></div>
+                <div id="sem-info" class="sem-info" aria-live="polite"></div>
+            </div>
+
+            <div class="stats">
+                <a href="tugasan.html" class="stat"><span class="stat-label"><span data-ms="Tugasan Aktif">Active Tasks</span></span><span class="stat-value" id="dash-pending-tasks">0</span><span class="stat-note"><span data-ms="Urus tarikh akhir">Manage deadlines</span></span></a>
+                <a href="cgpa.html" class="stat"><span class="stat-label"><span data-ms="GPA Semasa">Current GPA</span></span><span class="stat-value" id="dash-gpa">0.00</span><span class="stat-note" id="dash-credits">0 Credit Hours recorded</span></a>
+                <a href="bajet.html" class="stat"><span class="stat-label"><span data-ms="Baki Bajet">Budget Balance</span></span><span class="stat-value" id="dash-balance">RM 0.00</span><span class="stat-note"><span data-ms="Jejak belanja harian">Track daily expenses</span></span></a>
+                <a href="jadual.html" class="stat"><span class="stat-label"><span data-ms="Kelas Mingguan">Weekly Classes</span></span><span class="stat-value" id="dash-classes-count">0</span><span class="stat-note"><span data-ms="Sesi kelas dijadualkan">Scheduled class sessions</span></span></a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="panel lg:col-span-2">
+                    <div class="panel-head"><h3><span data-ms="Tugasan &amp; Peperiksaan Utama">Priority Assignments &amp; Exams</span></h3><a href="tugasan.html" class="link"><span data-ms="Lihat Semua →">View All →</span></a></div>
+                    <div id="dash-urgent-list" class="space-y-3"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3><span data-ms="Kelas Hari Ini">Today's Classes</span></h3><a href="jadual.html" class="link"><span data-ms="Jadual →">Schedule →</span></a></div>
+                    <div id="dash-today-classes" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="panel lg:col-span-2">
+                    <div class="panel-head"><div><h3><span data-ms="Mata Gred Subjek (GPA)">Subject Grade Points (GPA)</span></h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><span data-ms="Perbandingan mata gred (skala 4.00) bagi kursus direkod.">Grade point comparison (4.00 scale) across recorded courses.</span></p></div><a href="cgpa.html" class="link"><span data-ms="Urus Gred →">Manage Grades →</span></a></div>
+                    <div class="relative w-full h-60"><canvas id="dashboard-gpa-chart"></canvas><div id="gpa-empty" class="empty-hint" hidden><span data-ms="Tambah subjek pertama di page Gred untuk lihat graf.">Add your first subject in the Grades page to see this chart.</span></div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><div><h3><span data-ms="Status Tugasan">Task Completion</span></h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><span data-ms="Nisbah tugasan siap dan aktif.">Completed vs active tasks ratio.</span></p></div></div>
+                    <div class="relative w-full h-60"><canvas id="dashboard-task-chart"></canvas><div id="task-empty" class="empty-hint" hidden><span data-ms="Tambah tugasan untuk jejak kemajuan.">Add a task to start tracking progress.</span></div></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head"><h3><span data-ms="Duit tahan berapa hari?">How long will your money last?</span></h3><a href="bajet.html" class="link"><span data-ms="Tabung →">Wallet →</span></a></div>
+                <div class="stat-value" id="run-days"></div>
+                <label for="run-spend" class="text-xs text-gray-500 dark:text-gray-400"><span data-ms="Anggaran belanja sehari">Estimated daily spending</span>: <b id="run-label"></b></label>
+                <input type="range" id="run-spend" min="5" max="100" value="20" class="w-full mt-2" style="accent-color:var(--accent)">
+            </div>
+
+            <div class="panel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div><h3 class="text-lg"><span data-ms="Laporan">Reports</span></h3><p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><span data-ms="Muat turun ringkasan dan semakan keselamatan sesi (PDF).">Download your summary and session security check as PDF.</span></p></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="downloadAdminReport()" class="btn"><i class="ph ph-file-pdf"></i> <span data-ms="Laporan Admin">Admin Report</span></button>
+                    <button type="button" onclick="runAndDownloadSecurityCheck()" class="btn"><i class="ph ph-shield-check"></i> <span data-ms="Semakan Keselamatan">Security Check</span></button>
+                </div>
+            </div>
+        </section>
+        <footer class="no-print site-foot">
+            <p><span class="display">SiswaOS</span> · IMS566: Advanced Web Design Development &amp; Content Management • UiTM Kampus Puncak Perdana</p>
+            <p>Developed by Muhammad Iman Irfan Bin Faizu Rahman</p>
+        </footer>
+        </div>
+    </main>
+
+    <script>
+        let gpaChartInstance = null;
+        let taskChartInstance = null;
+
+        function toggleMatricEditForm() {
+            const form = document.getElementById('id-card-edit-form');
+            const input = document.getElementById('id-card-matric-input');
+            if (!form) return;
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden') && input) {
+                input.focus();
+                input.select();
+            }
+        }
+
+        function saveEditedMatric() {
+            const input = document.getElementById('id-card-matric-input');
+            if (!input) return;
+            if (updateStudentMatricId(input.value)) {
+                openStudentCard();
+                const form = document.getElementById('id-card-edit-form');
+                if (form) form.classList.add('hidden');
+            }
+        }
+
+        function getTodayDayNameEn() {
+            const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            return names[new Date().getDay()];
+        }
+
+        function renderDashboard() {
+            const dateBadge = document.getElementById('current-date-badge');
+            if (dateBadge) {
+                dateBadge.textContent = new Date().toLocaleDateString(L('en-US', 'ms-MY'), {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            const tasks = Array.isArray(appState.tasks) ? appState.tasks : [];
+            const classes = Array.isArray(appState.classes) ? appState.classes : [];
+            const grades = Array.isArray(appState.grades) ? appState.grades : [];
+
+            const pendingTasks = tasks.filter((t) => !t.completed);
+            const completedTasks = tasks.filter((t) => t.completed);
+            const { gpa, totalCredits } = calculateAcademicStats();
+            const { balance } = calculateBudgetStats();
+
+            document.getElementById('dash-pending-tasks').textContent = String(pendingTasks.length);
+            document.getElementById('dash-gpa').textContent = gpa;
+            document.getElementById('dash-credits').textContent = L(`${totalCredits} Credit Hours recorded`, `${totalCredits} jam kredit direkod`);
+            document.getElementById('dash-balance').textContent = `RM ${balance.toFixed(2)}`;
+            document.getElementById('dash-classes-count').textContent = String(classes.length);
+
+            const urgentList = document.getElementById('dash-urgent-list');
+            if (urgentList) {
+                const sortedPending = [...pendingTasks].sort((a, b) => (a.due || '').localeCompare(b.due || '')).slice(0, 4);
+                if (sortedPending.length === 0) {
+                    urgentList.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 py-4">${L("No active tasks right now. You are all caught up!", "Tiada tugasan aktif. Semua dah selesai!")}</p>`;
+                } else {
+                    urgentList.innerHTML = sortedPending.map((t) => `
+                        <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/70 border-2 border-gray-200 dark:border-gray-800 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-bold text-sm">${escapeHTML(t.title)}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">${escapeHTML(t.type)} • ${L('Due', 'Tarikh akhir')}: <span class="font-mono font-semibold">${escapeHTML(t.due || 'N/A')}</span></div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">${L('Pending', 'Belum siap')}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const todayList = document.getElementById('dash-today-classes');
+            if (todayList) {
+                const todayEn = getTodayDayNameEn();
+                const dayMapMs = { Monday: 'Isnin', Tuesday: 'Selasa', Wednesday: 'Rabu', Thursday: 'Khamis', Friday: 'Jumaat', Saturday: 'Sabtu', Sunday: 'Ahad' };
+                const todaysClasses = classes.filter((c) => c.day === todayEn || c.day === dayMapMs[todayEn]);
+                if (todaysClasses.length === 0) {
+                    todayList.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 py-3">${L(`No classes scheduled for ${todayEn}.`, `Tiada kelas pada hari ${dayMapMs[todayEn]}.`)}</p>`;
+                } else {
+                    todayList.innerHTML = todaysClasses.map((c) => `
+                        <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60">
+                            <div class="font-extrabold text-sm text-indigo-700 dark:text-indigo-300">${escapeHTML(c.subject)}</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">${escapeHTML(c.time)} • ${escapeHTML(c.venue)}</div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            document.getElementById('dashboard-gpa-chart').style.visibility = grades.length ? 'visible' : 'hidden';
+            document.getElementById('dashboard-task-chart').style.visibility = tasks.length ? 'visible' : 'hidden';
+            document.getElementById('gpa-empty').hidden = grades.length > 0;
+            document.getElementById('task-empty').hidden = tasks.length > 0;
+            renderSemester(tasks);
+            renderRunway(balance);
+            renderDashboardCharts(grades, completedTasks.length, pendingTasks.length);
+        }
+
+        // Carta Chart.js: mata gred (bar) dan status tugasan (doughnut)
+        function renderDashboardCharts(grades, doneCount, pendingCount) {
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#C9C4B5' : '#575347';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(15, 23, 42, 0.08)';
+
+            const gpaCanvas = document.getElementById('dashboard-gpa-chart');
+            if (gpaCanvas && typeof Chart !== 'undefined') {
+                if (gpaChartInstance) gpaChartInstance.destroy();
+                const labels = grades.length > 0 ? grades.map((g) => g.subject) : [L('No Grades Yet', 'Belum ada gred')];
+                const values = grades.length > 0 ? grades.map((g) => Number(g.point) || 0) : [0];
+                gpaChartInstance = new Chart(gpaCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: L('Grade Point (4.00)', 'Mata Gred (4.00)'),
+                            data: values,
+                            backgroundColor: '#4C7A5E',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 0, max: 4, ticks: { color: textColor }, grid: { color: gridColor } },
+                            x: { ticks: { color: textColor }, grid: { display: false } }
+                        },
+                        plugins: { legend: { labels: { color: textColor } } }
+                    }
+                });
+            }
+
+            const taskCanvas = document.getElementById('dashboard-task-chart');
+            if (taskCanvas && typeof Chart !== 'undefined') {
+                if (taskChartInstance) taskChartInstance.destroy();
+                taskChartInstance = new Chart(taskCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [L('Completed', 'Siap'), L('Pending', 'Belum siap')],
+                        datasets: [{
+                            data: [doneCount, pendingCount],
+                            backgroundColor: ['#5C8A62', '#B4533A'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+                    }
+                });
+            }
+        }
+
+        // Laluan Semester: tajuk utama, titik setiap minggu, dan butiran minggu dipilih
+        let selectedWeek = null;
+        function renderSemester(tasks) {
+            const start = appState.semesterStart || '';
+            const meta = appState.profile || {};
+            const target = Number(meta.target);
+            document.getElementById('sem-meta').textContent = [meta.semester ? 'Semester ' + meta.semester : '', meta.university || '', target ? L('Target CGPA ', 'Sasaran CGPA ') + target.toFixed(2) : ''].filter(Boolean).join(' · ');
+            document.getElementById('sem-start').value = start;
+            document.getElementById('sem-source').textContent = (appState.semesterSource || '').startsWith('uitm') ? L('Dates from the UiTM HEA calendar page, checked 5 Dec 2026. Confirm with the official PDF.', 'Tarikh dari laman kalendar HEA UiTM, disemak 5 Dis 2026. Sahkan dengan PDF rasmi.') : '';
+            const head = document.getElementById('sem-headline'), track = document.getElementById('sem-track'), info = document.getElementById('sem-info');
+            const blocks = buildSemester(start, Number(appState.semesterWeeks) || 14, appState.semesterBreaks || []);
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const inBlock = (day, x) => day >= x.from && day < addDays(x.to, 1);
+            const now = blocks.findIndex((x) => inBlock(today, x));
+            const lists = blocks.map((x) => tasks.filter((t) => t.due && inBlock(dayDate(t.due), x)));
+            const open = lists.map((l) => l.filter((t) => !t.completed).length);
+            const NAMES = { break: [L('Break', 'Cuti'), L('Break', 'Cuti')], test: [L('Test', 'Ujian'), L('Mid-sem test', 'Ujian pertengahan')], revision: [L('Rev', 'Ulang'), L('Revision week', 'Minggu ulang kaji')], exam: ['Exam', L('Final exam', 'Peperiksaan akhir')], gap: ['–', L('Gap week', 'Minggu kosong')] };
+            const title = (x) => (x.type === 'lecture' ? L('Week ', 'Minggu ') + x.n : NAMES[x.type][1]);
+            const fmt = (v) => v.toLocaleDateString(L('en-GB', 'ms-MY'), { day: 'numeric', month: 'short' });
+
+            let peak = -1;
+            open.forEach((n, i) => { if (i >= now && n > 0 && (peak < 0 || n > open[peak])) peak = i; });
+            const say = (a, c = '') => { head.textContent = a + ' '; const em = document.createElement('em'); em.textContent = c; head.appendChild(em); };
+            const weeksText = (n) => L(`${n} ${n === 1 ? 'week' : 'weeks'}`, `${n} minggu`);
+            if (!start) say(L('Set your semester dates', 'Tetapkan tarikh semester'), L('to see your path.', 'untuk lihat laluan kau.'));
+            else if (today < dayDate(start)) { const n = Math.round((dayDate(start) - today) / 86400000); say(L('Your semester starts', 'Semester bermula'), L(`in ${n} ${n === 1 ? 'day' : 'days'}.`, `${n} hari lagi.`)); }
+            else if (now < 0) say(L('This semester', 'Semester ini'), L('has ended.', 'dah tamat.'));
+            else if (peak >= 0 && open[peak] > 1) {
+                if (peak === now) say(L('This is your', 'Ini minggu'), L('busiest week ahead.', 'paling padat.'));
+                else say(L(`${weeksText(peak - now)} until your`, `${weeksText(peak - now)} lagi sebelum`), L('busiest week.', 'minggu paling padat.'));
+            } else if (blocks[now].type !== 'lecture') say(L('Right now:', 'Sekarang:'), title(blocks[now]) + '.');
+            else {
+                const next = blocks.findIndex((x, i) => i > now && (x.type === 'break' || x.type === 'exam'));
+                if (next < 0) say(title(blocks[now]) + ':', L('keep going.', 'teruskan.'));
+                else say(L(`${title(blocks[now])}: ${weeksText(next - now)} until`, `${title(blocks[now])}: ${weeksText(next - now)} lagi sebelum`), blocks[next].type === 'break' ? L('your break.', 'cuti.') : L('final exams.', 'peperiksaan akhir.'));
+            }
+
+            if (!blocks.length) { track.innerHTML = ''; info.innerHTML = `<p>${L('Tap “Set dates and breaks” above.', 'Tekan “Tetapkan tarikh dan cuti” di atas.')}</p>`; return; }
+            if (selectedWeek === null || selectedWeek >= blocks.length) selectedWeek = Math.max(now, 0);
+            const max = Math.max(1, ...lists.map((l) => l.length));
+            track.style.gridTemplateColumns = `repeat(${blocks.length}, minmax(52px, 1fr))`;
+            track.style.minWidth = `${blocks.length * 52}px`;
+            track.innerHTML = blocks.map((x, i) => {
+                const cls = [x.type, i === now ? 'now' : '', i === peak && open[i] > 1 ? 'hot' : '', now >= 0 ? (i > now ? 'next' : '') : (today < dayDate(start) ? 'next' : '')].join(' ');
+                const label = x.type === 'lecture' ? L('W', 'M') + x.n : NAMES[x.type][0];
+                return `<button type="button" class="sem-week ${cls}" data-week="${i}" aria-pressed="${i === selectedWeek}" aria-label="${title(x)}">
+                    <span class="sem-load"><i style="height:${lists[i].length ? 12 + (lists[i].length / max) * 46 : 4}px"></i></span><span class="sem-rail"><span></span></span>
+                    <small>${label}</small></button>`;
+            }).join('');
+            track.querySelectorAll('button').forEach((el) => el.addEventListener('click', () => { selectedWeek = Number(el.dataset.week); renderSemester(tasks); }));
+            const box = track.parentElement, chosen = track.children[selectedWeek];
+            box.scrollLeft = chosen.offsetLeft - track.offsetLeft - (box.clientWidth - chosen.offsetWidth) / 2;
+
+            const x = blocks[selectedWeek];
+            const items = lists[selectedWeek].map((t) => `<li class="${t.completed ? 'line-through opacity-60' : ''}"><b>${escapeHTML(t.title)}</b> · ${escapeHTML(t.type)} · ${escapeHTML(t.due)}</li>`).join('');
+            info.innerHTML = `<h4>${title(x)}${selectedWeek === now ? L(' · you are here', ' · kau di sini') : ''}</h4><p class="opacity-70">${fmt(x.from)} – ${fmt(x.to)}</p>` +
+                (items ? `<ul>${items}</ul>` : `<p>${L('No tasks in this week.', 'Tiada tugasan minggu ini.')}</p>`) +
+                (open[selectedWeek] >= 3 ? `<p class="sem-warn">${L('Busy week. Start early.', 'Minggu padat. Mula awal.')}</p>` : '');
+        }
+
+        // Anggaran berapa hari baki wang boleh bertahan
+        function renderRunway(balance) {
+            const spend = Number(document.getElementById('run-spend').value);
+            const days = Math.max(0, Math.floor(balance / spend));
+            document.getElementById('run-label').textContent = `RM ${spend}`;
+            document.getElementById('run-days').textContent = balance > 0 ? L(`${days} ${days === 1 ? 'day' : 'days'}`, `${days} hari`) : L('No balance yet', 'Belum ada baki');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('sem-edit').addEventListener('click', () => window.openStudyDetails(2));
+            document.getElementById('sem-start').addEventListener('change', (e) => {
+                appState.semesterSource = '';
+                appState.semesterStart = e.target.value;
+                selectedWeek = null;
+                saveUserState();
+                renderDashboard();
+            });
+            document.getElementById('run-spend').addEventListener('input', () => renderRunway(calculateBudgetStats().balance));
+        });
+
+        window.refreshActivePage = renderDashboard;
+        document.addEventListener('DOMContentLoaded', renderDashboard);
+    </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in or create a SiswaOS account — University Student Management Portal for Class Schedules, Tasks, GPA/CGPA, Budget & Focus Zone.">
+    <meta name="keywords" content="SiswaOS, Login, Student Portal, IMS566, UiTM">
+    <meta name="author" content="Muhammad Iman Irfan Bin Faizu Rahman">
+    <title>Sign In — SiswaOS</title>
+
+<script>
+        (function () {
+            const isDark = (localStorage.getItem('siswaos_v2_theme') || 'light') === 'dark';
+            const root = document.documentElement;
+            root.classList.toggle('dark', isDark);
+            root.classList.toggle('light', !isDark);
+            root.style.backgroundColor = isDark ? '#10130F' : '#F5F1E8';
+            root.style.colorScheme = isDark ? 'dark' : 'light';
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="theme.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <script src="app.js"></script>
+    <script src="i18n.js"></script>
+    <style>
+        body { transition: background-color 0.3s ease, color 0.3s ease; }
+        .neo-card { border-width: 2px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .neo-btn:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px transparent !important; }
+        /* Sembunyikan ikon mata terbina dalam pelayar Edge/IE supaya tidak bertindih */
+        input::-ms-reveal, input::-ms-clear { display: none; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2226%22%20fill%3D%22%2324493A%22/%3E%3Cpath%20d%3D%22M66%2020H46a15%2015%200%200%200%200%2030h20Z%22%20fill%3D%22%23F5F1E8%22/%3E%3Cpath%20d%3D%22M34%2050h20a15%2015%200%200%201%200%2030H34Z%22%20fill%3D%22%23C8AD7F%22/%3E%3C/svg%3E">
+</head>
+<body class="bg-bento-lightBg text-gray-900 dark:bg-bento-darkBg dark:text-gray-100 min-h-screen selection:bg-indigo-500 selection:text-white">
+
+    <div class="split"><div class="split-form"><main class="w-full max-w-md neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-gray-700 rounded-3xl p-6 sm:p-8 shadow-neo dark:shadow-neo-dark">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <svg class="w-11 h-11" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg>
+                <div>
+                    <h1 class="font-extrabold text-2xl tracking-tight leading-none">Siswa<span class="text-indigo-600 dark:text-indigo-400">OS</span></h1>
+                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1">University Student Portal</p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleDarkMode()" title="Toggle Theme" class="p-2.5 rounded-xl border-2 border-gray-900 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                <i class="ph-bold ph-moon dark:hidden text-lg"></i>
+                <i class="ph-bold ph-sun hidden dark:inline text-lg text-amber-400"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-gray-100 dark:bg-gray-800/80 border-2 border-gray-900 dark:border-gray-700 mb-6">
+            <button type="button" id="tab-auth-login" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm">
+                Sign In
+            </button>
+            <button type="button" id="tab-auth-register" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                Register
+            </button>
+        </div>
+
+        <div id="auth-error-box" role="alert" class="hidden mb-4 p-3 rounded-xl bg-rose-100 dark:bg-rose-950/60 border-2 border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-bold"></div>
+
+        <form id="auth-form" autocomplete="off" class="space-y-4">
+            <div id="auth-name-group" class="hidden">
+                <label for="auth-name" class="block text-xs font-bold mb-1 uppercase tracking-wider text-gray-600 dark:text-gray-400">Full / Display Name</label>
+                <input type="text" id="auth-name" placeholder="e.g. Iman Irfan" class="w-full px-4 py-3 rounded-xl border-2 border-gray-900 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- EMAIL FIELD + HISTORY DROPDOWN -->
+            <div id="email-field-wrapper" class="relative">
+                <label for="auth-email" class="block text-xs font-bold mb-1 uppercase tracking-wider text-gray-600 dark:text-gray-400">Email Address</label>
+                <input type="email" id="auth-email" required placeholder="student@uitm.edu.my" class="w-full px-4 py-3 rounded-xl border-2 border-gray-900 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                
+                <!-- Dropdown History E-mel -->
+                <div id="email-history-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl border-2 border-gray-900 dark:border-indigo-400 bg-white dark:bg-gray-900 shadow-neo dark:shadow-neo-dark overflow-hidden">
+                    <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+                        Recent Emails
+                    </div>
+                    <div id="email-history-list" class="max-h-40 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800"></div>
+                </div>
+            </div>
+
+            <!-- PASSWORD FIELD + BUTTON MATA KECIL -->
+            <div>
+                <label for="auth-password" class="block text-xs font-bold mb-1 uppercase tracking-wider text-gray-600 dark:text-gray-400">Password</label>
+                <div class="relative flex items-center">
+                    <input type="password" id="auth-password" required minlength="4" placeholder="Enter your password" class="w-full pl-4 pr-12 py-3 rounded-xl border-2 border-gray-900 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-sm font-medium focus:outline-none focus:border-indigo-500">
+                    <button type="button" id="toggle-password-btn" onclick="togglePasswordVisibility()" aria-label="Show or hide password" title="Show/Hide Password" class="absolute right-2.5 p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-200/70 dark:hover:bg-gray-800 transition-colors">
+                        <i id="toggle-password-icon" class="ph-bold ph-eye text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="neo-btn w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm border-2 border-gray-900 dark:border-indigo-400 shadow-neo-sm flex items-center justify-center gap-2 transition-all">
+                <i class="ph-bold ph-sign-in text-lg"></i>
+                <span id="auth-submit-text">Sign In Now</span>
+            </button>
+        </form>
+
+        <div class="relative my-5 flex items-center justify-center">
+            <div class="border-t-2 border-gray-200 dark:border-gray-800 w-full"></div>
+            <span class="bg-white dark:bg-bento-darkCard px-3 text-[11px] font-bold uppercase text-gray-400">Or</span>
+            <div class="border-t-2 border-gray-200 dark:border-gray-800 w-full"></div>
+        </div>
+
+        <button type="button" id="guest-login-btn" onclick="continueAsGuest()" class="btn w-full">
+            <i class="ph-bold ph-user-circle text-lg"></i>
+            Continue as Guest (Fresh Session)
+        </button>
+
+        <div class="mt-4 p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border-2 border-indigo-200 dark:border-indigo-800/70 flex items-center justify-between gap-2">
+            <div class="text-[11px] leading-snug">
+                <span class="font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">Demo Account (IMS566)</span>
+                <span class="font-mono text-gray-700 dark:text-gray-300">student@uitm.edu.my / siswa123</span>
+            </div>
+            <button type="button" onclick="fillDemoCredentials()" class="neo-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] border-2 border-gray-900 shadow-neo-sm whitespace-nowrap">
+                Fill Demo
+            </button>
+        </div>
+
+        <footer class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-800 text-center text-[11px] text-gray-500 dark:text-gray-400">
+            <p class="font-bold text-gray-700 dark:text-gray-300">SiswaOS • IMS566 Individual Project</p>
+            <p class="mt-0.5">UiTM Kampus Puncak Perdana • Muhammad Iman Irfan</p>
+        </footer>
+    </main></div>
+        <aside class="show">
+            <div class="brand"><svg class="" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#24493A"/><path d="M66 20H46a15 15 0 0 0 0 30h20Z" fill="#F5F1E8"/><path d="M34 50h20a15 15 0 0 1 0 30H34Z" fill="#C8AD7F"/></svg><span>SiswaOS</span></div>
+            <h2>Your whole semester, <em>in one place.</em></h2>
+            <p>Classes, deadlines, grades, spending and focus time for university life.</p>
+            <div class="deck" aria-hidden="true">
+                <div class="tease"><small>Classes · example</small><strong>10:00</strong><span>IMS566 · Computer Lab 2</span></div>
+                <div class="tease dk"><small>Focus · example</small><strong>25:00</strong><span>One Pomodoro session</span></div>
+                <div class="tease"><small>Grades · example</small><strong>3.67</strong><div class="meter"><i style="width:92%"></i></div><span>GPA on a 4.00 scale</span></div>
+                <div class="tease"><small>Wallet · example</small><strong>RM 245</strong><span>Balance after this week</span></div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="welcome-popup-modal" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm neo-card bg-white dark:bg-bento-darkCard border-gray-900 dark:border-indigo-400 rounded-3xl p-6 sm:p-8 text-center shadow-neo dark:shadow-neo-dark transform transition-all">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-lime-400 border-2 border-gray-900 flex items-center justify-center text-gray-900 shadow-neo-sm">
+                <i class="ph-bold ph-hand-waving text-3xl"></i>
+            </div>
+            <span id="welcome-popup-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 mb-2">
+                Sign In Successful
+            </span>
+            <h3 id="welcome-popup-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-2">
+                Hi, Student!
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-6 font-medium">
+                Welcome to <b>SiswaOS</b>. Your isolated workspace for classes, tasks, GPA, and budget is ready.
+            </p>
+            <button type="button" onclick="closeWelcomePopup()" class="neo-btn w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm border-2 border-gray-900 dark:border-indigo-400 shadow-neo-sm">
+                Go to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let authMode = 'login';
+        const EMAIL_HISTORY_KEY = 'siswaos_email_history_v1';
+
+        // 1. Pastikan Demo Account guna nama neutral ("Demo Student")
+        function ensureDefaultDemoAccount() {
+            const accounts = getAccounts();
+            const demoIndex = accounts.findIndex((a) => a.email.toLowerCase() === 'student@uitm.edu.my');
+            if (demoIndex === -1) {
+                accounts.push({
+                    name: 'Demo Student',
+                    email: 'student@uitm.edu.my',
+                    password: 'siswa123',
+                    matricId: '2026123456',
+                    program: 'Bachelor of Information Management'
+                });
+                saveAccounts(accounts);
+            } else if (accounts[demoIndex].name === 'Iman Irfan') {
+                // Kemas kini rekod lama dalam localStorage supaya tidak lagi keluar 'Iman Irfan'
+                accounts[demoIndex].name = 'Demo Student';
+                saveAccounts(accounts);
+            }
+        }
+
+        // 2. Toggle ikon mata kecil (Sign In & Register)
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('auth-password');
+            const eyeIcon = document.getElementById('toggle-password-icon');
+            if (!passInput || !eyeIcon) return;
+
+            const isHidden = passInput.type === 'password';
+            passInput.type = isHidden ? 'text' : 'password';
+            eyeIcon.className = isHidden ? 'ph-bold ph-eye-slash text-lg' : 'ph-bold ph-eye text-lg';
+        }
+
+        // 3. Pengurusan History E-mel
+        function getEmailHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(EMAIL_HISTORY_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveEmailToHistory(email) {
+            const cleanEmail = (email || '').trim();
+            if (!cleanEmail) return;
+            const history = getEmailHistory();
+            const updated = [
+                cleanEmail,
+                ...history.filter((item) => item.toLowerCase() !== cleanEmail.toLowerCase())
+            ].slice(0, 6);
+            localStorage.setItem(EMAIL_HISTORY_KEY, JSON.stringify(updated));
+        }
+
+        function removeEmailFromHistory(emailToRemove, event) {
+            event.stopPropagation();
+            const updated = getEmailHistory().filter((item) => item !== emailToRemove);
+            localStorage.setItem(EMAIL_HISTORY_KEY, JSON.stringify(updated));
+            const emailInput = document.getElementById('auth-email');
+            renderEmailHistoryDropdown(emailInput ? emailInput.value : '');
+        }
+
+        function renderEmailHistoryDropdown(filterText = '') {
+            const dropdown = document.getElementById('email-history-dropdown');
+            const listContainer = document.getElementById('email-history-list');
+            const emailInput = document.getElementById('auth-email');
+            const passInput = document.getElementById('auth-password');
+            if (!dropdown || !listContainer) return;
+
+            // Papar cadangan history hanya semasa mod Sign In
+            if (authMode !== 'login') {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const history = getEmailHistory();
+            const query = filterText.trim().toLowerCase();
+            const matches = query
+                ? history.filter((email) => email.toLowerCase().includes(query))
+                : history;
+
+            if (matches.length === 0) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            listContainer.innerHTML = matches.map((email) => `
+                <div data-email="${email}" class="history-option flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 cursor-pointer transition-colors">
+                    <span class="flex items-center gap-2 truncate">
+                        <i class="ph-bold ph-clock-counter-clockwise text-indigo-500"></i>
+                        <span class="truncate">${email}</span>
+                    </span>
+                    <button type="button" class="remove-history-btn p-1 rounded-md text-gray-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50" title="Remove from history">
+                        <i class="ph-bold ph-x text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            listContainer.querySelectorAll('.history-option').forEach((row) => {
+                const selectedEmail = row.dataset.email;
+                row.addEventListener('click', () => {
+                    if (emailInput) emailInput.value = selectedEmail;
+                    dropdown.classList.add('hidden');
+                    if (passInput) passInput.focus();
+                });
+
+                const delBtn = row.querySelector('.remove-history-btn');
+                if (delBtn) {
+                    delBtn.addEventListener('click', (e) => removeEmailFromHistory(selectedEmail, e));
+                }
+            });
+
+            dropdown.classList.remove('hidden');
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-auth-login');
+            const tabReg = document.getElementById('tab-auth-register');
+            const nameGroup = document.getElementById('auth-name-group');
+            const nameInput = document.getElementById('auth-name');
+            const submitText = document.getElementById('auth-submit-text');
+            const errorBox = document.getElementById('auth-error-box');
+            const dropdown = document.getElementById('email-history-dropdown');
+
+            if (dropdown) dropdown.classList.add('hidden');
+            if (errorBox) {
+                errorBox.classList.add('hidden');
+                errorBox.textContent = '';
+            }
+
+            if (mode === 'register') {
+                tabReg.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm';
+                tabLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white';
+                nameGroup.classList.remove('hidden');
+                nameInput.required = true;
+                submitText.textContent = 'Create Account';
+            } else {
+                tabLogin.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm';
+                tabReg.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white';
+                nameGroup.classList.add('hidden');
+                nameInput.required = false;
+                submitText.textContent = 'Sign In Now';
+            }
+        }
+
+        function fillDemoCredentials() {
+            switchAuthMode('login');
+            document.getElementById('auth-email').value = 'student@uitm.edu.my';
+            document.getElementById('auth-password').value = 'siswa123';
+            const dropdown = document.getElementById('email-history-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+            showToast('Demo credentials filled.', 'info');
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('auth-error-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function openWelcomePopup(user, isNewAccount = false) {
+            const modal = document.getElementById('welcome-popup-modal');
+            const badge = document.getElementById('welcome-popup-badge');
+            const title = document.getElementById('welcome-popup-title');
+            if (badge) badge.textContent = isNewAccount ? 'Account Created' : 'Sign In Successful';
+            if (title) title.textContent = `Hi, ${user.name}!`;
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeWelcomePopup() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function continueAsGuest() {
+            const res = loginAsGuest();
+            if (res.ok) {
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ensureDefaultDemoAccount();
+
+            const emailInput = document.getElementById('auth-email');
+            const emailWrapper = document.getElementById('email-field-wrapper');
+
+            if (emailInput) {
+                emailInput.addEventListener('focus', () => renderEmailHistoryDropdown(emailInput.value));
+                emailInput.addEventListener('input', () => renderEmailHistoryDropdown(emailInput.value));
+            }
+
+            document.addEventListener('click', (e) => {
+                if (emailWrapper && !emailWrapper.contains(e.target)) {
+                    const dropdown = document.getElementById('email-history-dropdown');
+                    if (dropdown) dropdown.classList.add('hidden');
+                }
+            });
+
+            const form = document.getElementById('auth-form');
+            if (!form) return;
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('auth-name')?.value || '';
+                const email = document.getElementById('auth-email')?.value || '';
+                const password = document.getElementById('auth-password')?.value || '';
+
+                if (authMode === 'register') {
+                    const res = registerAccount({ name, email, password });
+                    if (!res.ok) {
+                        showAuthError(res.message);
+                        return;
+                    }
+                    saveEmailToHistory(res.user.email);
+                    openWelcomePopup(res.user, true);
+                } else {
+                    const res = loginWithCredentials(email, password);
+                    if (!res.ok) {
+                        showAuthError(res.message);
+                        return;
+                    }
+                    saveEmailToHistory(res.user.email);
+                    openWelcomePopup(res.user, false);
+                }
+            });
+        });
+    </script>
+<button type="button" class="lang-pill" onclick="toggleLanguage()" aria-label="Tukar bahasa / Switch language" data-ms="English">Bahasa Melayu</button>
+<script>document.addEventListener('DOMContentLoaded', applyLanguage);</script>
+</body>
+</html>
