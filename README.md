@@ -1,64 +1,59 @@
-# SiswaOS: Portal Pengurusan Pelajar Universiti
+SiswaOS: University Student Management Portal
 
-**Kursus:** IMS566 Advanced Web Design Development and Content Management
-**Institusi:** Universiti Teknologi MARA (UiTM) Kampus Puncak Perdana
-**Pembangun:** Muhammad Iman Irfan Bin Faizu Rahman (`@kemannz`)
+Course: IMS566 Advanced Web Design Development and Content Management
+Institution: Universiti Teknologi MARA (UiTM), Puncak Perdana Campus
+Developer: Muhammad Iman Irfan Bin Faizu Rahman (@kemannz)
 
-## Tajuk dan Deskripsi Projek
+Live demo: https://kemannz.github.io/siswaos/
+Repository: https://github.com/kemannz/siswaos
 
-**SiswaOS** ialah prototaip aplikasi web untuk pelajar universiti. Ia menghimpunkan jadual kelas, tugasan, gred, perbelanjaan dan masa fokus di satu tempat, dan menyusunnya mengikut **minggu semester**. Reka bentuknya bertema "Editorial Akademik" dengan navigasi *Dynamic Island*, mod cerah/gelap, dan dua bahasa (Bahasa Melayu dan English).
+Project Title and Description
 
-Tiada pangkalan data. Semua data disimpan dalam `localStorage` pelayar, berasingan bagi setiap pengguna. Pengesahan log masuk adalah simulasi untuk tujuan projek.
+SiswaOS is a web application prototype for university students. It brings class timetables, deadlines, grades, spending and focus time into one place, and organises them by semester week. The design follows an "Editorial Academic" theme with a Dynamic Island navigation bar, light/dark mode, and two languages (Bahasa Melayu and English).
 
-## Ciri-Ciri (Features Included)
+There is no database. All data is stored in the browser's localStorage, separately for each user. Login is simulated for the purpose of this project.
 
-| Halaman | Fail | Fungsi |
-|---|---|---|
-| Log Masuk / Daftar | `index.html` | Log masuk, daftar akaun, mod tetamu, akaun demo, mesej ralat |
-| Hari Ini (Dashboard) | `dashboard.html` | Laluan Semester, kad ringkasan, jangkaan tempoh baki wang, carta mata gred dan status tugasan |
-| Jadual | `jadual.html` | Jadual kelas (grid), carian, tapisan, susunan, 3 gaya, nisbah 16:9 / 9:16, muat turun |
-| Tugasan | `tugasan.html` | Senarai tugasan dikumpul ikut minggu, status, kategori, carian, susunan |
-| Gred | `cgpa.html` | Jadual gred, GPA semasa, CGPA daripada result semester lepas (per semester atau terkumpul), carta trend GPA, kiraan sasaran, carian dan tapisan |
-| Tabung | `bajet.html` | Rekod pendapatan dan belanja, carta ringkasan, penyata dan resit PDF |
-| Fokus | `fokus.html` | Pemasa Pomodoro merentas halaman, nota auto-simpan, pemain Spotify |
+Features Included
+Page	File	Purpose
+Login / Register	index.html	Sign in, create an account, guest mode, demo account, error messages
+Today (Dashboard)	dashboard.html	Semester Path, summary cards, money runway estimate, GPA and task charts
+Classes	jadual.html	Class timetable grid, search, filter, sort, 3 styles, 16:9 / 9:16 ratios, download
+Deadlines	tugasan.html	Task list grouped by semester week, status, categories, search, sort
+Grades	cgpa.html	Subject table, current GPA, CGPA from previous semesters (per semester or cumulative), GPA trend chart, target calculator, search and filter
+Wallet	bajet.html	Income and expense records, summary chart, PDF statement and receipts
+Focus	fokus.html	Pomodoro timer that persists across pages, auto-saved notes, Spotify player
 
-Ciri tambahan: Kad Matrik Digital, laporan *Admin Report* dan *Security Check* (PDF), butiran pengajian, dan kalendar UiTM 2026/2027 (Kumpulan A dan B) yang mengisi tarikh cuti serta peperiksaan secara automatik. Laporan PDF dalam English.
+Extra features: Digital Matric Card, Admin Report and Security Check PDFs, study details form, and the UiTM 2026/2027 academic calendar (Group A and B), which fills in break and exam dates automatically. The PDF reports are in English.
 
-## Arahan Menguji Log Masuk (Instructions to Test Login)
+Instructions to Test Login
+Open index.html in Google Chrome (an internet connection is needed for the CDN libraries), or visit the live demo link above.
+Click Fill Demo, or enter:
+Email: student@uitm.edu.my
+Password: siswa123
+Click Sign In Now. The demo account is filled with sample (fictional) data so the charts and lists can be seen straight away.
+Error test: enter a wrong password and an error message is shown.
+Other options: register a new account, or choose Continue as Guest (empty workspace).
 
-1. Buka `index.html` menggunakan **Google Chrome** (perlu sambungan internet untuk pustaka CDN).
-2. Klik **Fill Demo / Isi Demo**, atau taip:
-   - E-mel: `student@uitm.edu.my`
-   - Kata laluan: `siswa123`
-3. Klik **Sign In Now / Log Masuk Sekarang**. Akaun demo diisi dengan **data contoh (rekaan)** supaya carta dan senarai boleh terus dilihat.
-4. Ujian ralat: masukkan kata laluan salah dan mesej ralat akan dipaparkan.
-5. Pilihan lain: daftar akaun baharu, atau **Continue as Guest** (ruang kerja kosong).
+To restore the original sample data, clear the site data in Chrome and sign in again.
 
-Untuk kembalikan data contoh asal, padam data laman (*Clear site data*) dalam Chrome dan log masuk semula.
+Frameworks and Libraries Used
+HTML5, CSS3, JavaScript (ES6+)
+Tailwind CSS 3.4.17 (Play CDN)
+Chart.js 4.4.1 for bar, doughnut and line charts
+jsPDF 2.5.1 for PDF generation
+Phosphor Icons 2.1.1 for icons
+Google Fonts: Fraunces and Inter
+File Structure
+File	Role
+app.js	Core logic: accounts, data storage, PDFs, timer, Spotify
+calendar.js	UiTM calendar and semester week calculation
+grades.js	CGPA, previous semester results, trend chart and target
+onboarding.js	Study details form
+i18n.js	Bahasa Melayu translation
+island.js	Dynamic Island navigation
+demo.js	Sample data for the demo account
+theme.js, theme.css	Colour theme, fonts and styles
+login.html	Redirects to index.html
+Calendar Note
 
-## Rangka Kerja dan Pustaka (Frameworks / Libraries)
-
-- **HTML5, CSS3, JavaScript (ES6+)**
-- **Tailwind CSS 3.4.17** (Play CDN)
-- **Chart.js 4.4.1**: carta bar dan doughnut
-- **jsPDF 2.5.1**: penjanaan PDF
-- **Phosphor Icons 2.1.1**: ikon
-- **Google Fonts**: Fraunces dan Inter
-
-## Struktur Fail
-
-| Fail | Peranan |
-|---|---|
-| `app.js` | Logik utama: akaun, simpanan data, PDF, pemasa, Spotify |
-| `calendar.js` | Kalendar UiTM dan pengiraan minggu semester |
-| `onboarding.js` | Borang butiran pengajian |
-| `i18n.js` | Terjemahan Bahasa Melayu |
-| `grades.js` | CGPA, result semester lepas, carta trend dan sasaran |
-| `island.js` | Navigasi Dynamic Island |
-| `demo.js` | Data contoh akaun demo |
-| `theme.js`, `theme.css` | Tema warna, fon dan gaya |
-| `login.html` | Mengalihkan ke `index.html` |
-
-## Nota Kalendar
-
-Tarikh UiTM diambil daripada [laman kalendar akademik HEA UiTM](https://hea.uitm.edu.my/index.php/calendars/academic-calendar) (disemak 5 Disember 2026). Tarikh mungkin dipinda atau berbeza mengikut cawangan, jadi sahkan dengan dokumen rasmi.
+UiTM dates were taken from the UiTM HEA academic calendar page (checked 5 December 2026). Dates may be amended or differ by campus, so please confirm with the official documents.
